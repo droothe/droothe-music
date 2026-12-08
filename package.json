@@ -8,6 +8,9 @@
     "build": "npm run build -w apps/web && npm run build -w apps/bot",
     "start": "npm run start -w apps/bot"
   },
+  "dependencies": {
+    "discord-api-types": "^0.38.62"
+  },
   "devDependencies": {
     "concurrently": "^9.1.2"
   },

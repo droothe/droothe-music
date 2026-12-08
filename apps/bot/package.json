@@ -13,6 +13,7 @@
     "@discord-player/extractor": "^7.1.0",
     "better-sqlite3": "^12.2.0",
     "cors": "^2.8.5",
+    "discord-api-types": "^0.38.62",
     "discord.js": "^14.22.1",
     "discord-player": "^7.1.0",
     "dotenv": "^16.6.1",
