@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createServer } from 'node:http';
@@ -26,6 +26,8 @@ import ffmpeg from 'ffmpeg-static';
 import { MusicDatabase, type StoredTrack } from './db.js';
 import { queueLoopMode, serializeTrack, type PlayerState } from './state.js';
 
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+
 declare global {
   namespace Express {
     interface Request {
@@ -34,14 +36,17 @@ declare global {
   }
 }
 
-const token = process.env.DISCORD_TOKEN;
-const clientId = process.env.CLIENT_ID;
+const token = process.env.DISCORD_TOKEN ?? '';
+const clientId = process.env.CLIENT_ID ?? '';
 const clientSecret = process.env.CLIENT_SECRET;
 const redirectUri = process.env.REDIRECT_URI ?? 'http://localhost:3000/auth/discord/callback';
 const port = Number(process.env.PORT ?? 3000);
 const guildId = process.env.GUILD_ID;
 
-if (!token) throw new Error('DISCORD_TOKEN is required');
+const missingEnvironment = ['DISCORD_TOKEN', 'CLIENT_ID'].filter(name => !process.env[name]);
+if (missingEnvironment.length) {
+  throw new Error(`Missing required environment variables: ${missingEnvironment.join(', ')}. Set them in the project root .env file.`);
+}
 
 const database = new MusicDatabase();
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates] });
@@ -133,19 +138,19 @@ const commands = [
   new SlashCommandBuilder().setName('queue').setDescription('Show the current queue'),
   new SlashCommandBuilder().setName('nowplaying').setDescription('Show the now playing panel'),
   new SlashCommandBuilder().setName('volume').setDescription('Set volume').addIntegerOption(o => o.setName('level').setDescription('Volume from 1 to 150').setRequired(true)),
-  new SlashCommandBuilder().setName('loop').setDescription('Change loop mode').addStringOption(o => o.setName('mode').setRequired(true).addChoices(
+  new SlashCommandBuilder().setName('loop').setDescription('Change loop mode').addStringOption(o => o.setName('mode').setDescription('Playback loop mode').setRequired(true).addChoices(
     { name: 'Off', value: 'off' }, { name: 'Track', value: 'track' }, { name: 'Queue', value: 'queue' }, { name: 'Autoplay', value: 'autoplay' })),
   new SlashCommandBuilder().setName('shuffle').setDescription('Shuffle the queue'),
   new SlashCommandBuilder().setName('seek').setDescription('Seek to a timestamp').addStringOption(o => o.setName('timestamp').setDescription('For example 1:30').setRequired(true)),
-  new SlashCommandBuilder().setName('remove').setDescription('Remove a queued track').addIntegerOption(o => o.setName('position').setRequired(true)),
+  new SlashCommandBuilder().setName('remove').setDescription('Remove a queued track').addIntegerOption(o => o.setName('position').setDescription('Queue position to remove').setRequired(true)),
   new SlashCommandBuilder().setName('clear').setDescription('Clear the queue'),
-  new SlashCommandBuilder().setName('filter').setDescription('Apply an audio filter').addStringOption(o => o.setName('preset').setRequired(true).addChoices(
+  new SlashCommandBuilder().setName('filter').setDescription('Apply an audio filter').addStringOption(o => o.setName('preset').setDescription('Audio filter preset').setRequired(true).addChoices(
     { name: 'Off', value: 'off' }, { name: 'Bass Boost', value: 'bassboost' }, { name: 'Nightcore', value: 'nightcore' },
     { name: 'Vaporwave', value: 'vaporwave' }, { name: '8D', value: '8d' }, { name: 'Karaoke', value: 'karaoke' }, { name: 'Lo-Fi', value: 'lofi' })),
   new SlashCommandBuilder().setName('247').setDescription('Toggle 24/7 stay-in-channel mode'),
   new SlashCommandBuilder().setName('lyrics').setDescription('Find lyrics for the current track'),
-  new SlashCommandBuilder().setName('playlist').setDescription('Manage server playlists').addSubcommand(s => s.setName('save').setDescription('Save the queue').addStringOption(o => o.setName('name').setRequired(true)))
-    .addSubcommand(s => s.setName('load').setDescription('Load a saved playlist').addStringOption(o => o.setName('name').setRequired(true)))
+  new SlashCommandBuilder().setName('playlist').setDescription('Manage server playlists').addSubcommand(s => s.setName('save').setDescription('Save the queue').addStringOption(o => o.setName('name').setDescription('Name of the playlist').setRequired(true)))
+    .addSubcommand(s => s.setName('load').setDescription('Load a saved playlist').addStringOption(o => o.setName('name').setDescription('Name of the playlist').setRequired(true)))
 ];
 
 function progressBar(position: number, duration: number): string {
