@@ -1,0 +1,17 @@
+{
+  "name": "droothe-music",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "concurrently -n BOT,WEB -c blue,cyan \"npm run dev -w apps/bot\" \"npm run dev -w apps/web\"",
+    "build": "npm run build -w apps/web && npm run build -w apps/bot",
+    "start": "npm run start -w apps/bot"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
